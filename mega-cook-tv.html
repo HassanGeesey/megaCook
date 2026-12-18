@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega Cook TV</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+  :root {
+    --bg: #eef2f0;
+    --panel: #ffffff;
+    --ink: #17231f;
+    --muted: #5c6b66;
+    --line: #d3dcd8;
+    --accent: #e0a100;
+    --accent-ink: #231a00;
+    --live: #c8321f;
+    --screen: #0d1412;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121a17;
+      --panel: #1a2420;
+      --ink: #e8efec;
+      --muted: #94a59f;
+      --line: #2c3a35;
+      --accent: #f0b429;
+      --accent-ink: #231a00;
+      --live: #ff6b57;
+      --screen: #070b0a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    padding: 14px clamp(12px, 3vw, 28px);
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    margin: 0; font-size: clamp(1.4rem, 4vw, 2rem);
+    font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -0.01em;
+  }
+  h1 span { background: var(--accent); color: var(--accent-ink); padding: 0 .35em; border-radius: 6px; margin-left: .2em; }
+  .controls { display: flex; flex: 1 1 320px; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .controls input[type="search"] { flex: 2 1 180px; min-width: 0; }
+  .controls select { flex: 1 1 140px; min-width: 0; }
+  input[type="search"], select {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+  }
+
+  main {
+    display: grid; gap: 16px; padding: clamp(12px, 3vw, 28px);
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1500px; margin: 0 auto;
+  }
+  @media (min-width: 960px) {
+    main { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); align-items: start; }
+    .player-wrap { position: sticky; top: 16px; }
+  }
+
+  .player-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  @media (max-width: 959px) {
+    .player-wrap { position: sticky; top: 0; z-index: 5; }
+  }
+  .screen { position: relative; aspect-ratio: 16 / 9; background: var(--screen); }
+  video { width: 100%; height: 100%; display: block; background: var(--screen); }
+  .overlay {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+    padding: 16px; color: #e8efec; font-size: .95rem; pointer-events: none;
+  }
+  .overlay[hidden] { display: none; }
+  .now { padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+  .now img { width: 44px; height: 44px; object-fit: contain; background: var(--bg); border-radius: 8px; padding: 4px; }
+  .now .t { min-width: 0; flex: 1; }
+  .now .t strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now .t small { color: var(--muted); }
+  .badge { background: var(--live); color: #fff; font-size: .75rem; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+  .chip {
+    flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 99px;
+    padding: 6px 14px; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+
+  .meta { color: var(--muted); font-size: .9rem; margin: 4px 0 10px; }
+  .list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  @media (min-width: 960px) { .list { grid-template-columns: 1fr; max-height: calc(100vh - 150px); overflow-y: auto; padding-right: 4px; } }
+  .ch {
+    display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px;
+  }
+  .ch:hover { border-color: var(--accent); }
+  .ch[aria-current="true"] { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+  .ch img { width: 40px; height: 40px; object-fit: contain; flex: none; background: var(--bg); border-radius: 6px; padding: 3px; }
+  .ch .ph { width: 40px; height: 40px; flex: none; border-radius: 6px; background: var(--bg); display: grid; place-items: center; font-weight: 700; color: var(--muted); }
+  .ch .n { min-width: 0; }
+  .ch .n b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch .n small { color: var(--muted); }
+  .more { margin: 12px auto 0; display: block; background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 10px 20px; cursor: pointer; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
+  @media (prefers-reduced-motion: no-preference) { .ch { transition: border-color .15s; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mega<span>Cook</span> TV</h1>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search channels" aria-label="Search channels">
+    <select id="cat" aria-label="Category"></select>
+    <select id="country" aria-label="Language filter"><option value="">All languages</option></select>
+  </div>
+</header>
+
+<main>
+  <section class="player-wrap" aria-label="Player">
+    <div class="screen">
+      <video id="v" controls playsinline></video>
+      <div class="overlay" id="ov">Loading playlist…</div>
+    </div>
+    <div class="now" id="now">
+      <div class="t"><strong>Pick a channel</strong><small>Streams start when you select one.</small></div>
+    </div>
+  </section>
+
+  <section aria-label="Channels">
+    <div class="chips" id="chips"></div>
+    <div class="meta" id="meta"></div>
+    <div class="list" id="list"></div>
+    <button class="more" id="more" hidden>Show more channels</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var PLAYLIST = "https://iptv-org.github.io/iptv/index.m3u";
+  var PAGE = 60;
+  var all = [], filtered = [], shown = 0, current = null, hls = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var video = $("v"), ov = $("ov");
+
+  function parse(text) {
+    var out = [], lines = text.split(/\r?\n/), info = null;
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i].trim();
+      if (l.indexOf("#EXTINF") === 0) {
+        var attr = function (k) { var m = l.match(new RegExp(k + '="([^"]*)"')); return m ? m[1] : ""; };
+        var name = l.substring(l.lastIndexOf(",") + 1).trim();
+        info = { name: name || attr("tvg-name") || "Unnamed", logo: attr("tvg-logo"), group: attr("group-title") || "Other", lang: "" };
+      } else if (info && l && l.charAt(0) !== "#") {
+        info.url = l; out.push(info); info = null;
+      }
+    }
+    return out;
+  }
+
+  function show(msg) { ov.textContent = msg; ov.hidden = !msg; }
+
+  function play(ch) {
+    current = ch;
+    try { localStorage.setItem("megacook:last", ch.url); } catch (e) {}
+    if (hls) { hls.destroy(); hls = null; }
+    show("Connecting…");
+    $("now").innerHTML = "";
+    var wrap = $("now");
+    if (ch.logo) { var im = document.createElement("img"); im.src = ch.logo; im.alt = ""; im.onerror = function () { im.remove(); }; wrap.appendChild(im); }
+    var t = document.createElement("div"); t.className = "t";
+    var s = document.createElement("strong"); s.textContent = ch.name;
+    var sm = document.createElement("small"); sm.textContent = ch.group;
+    t.appendChild(s); t.appendChild(sm); wrap.appendChild(t);
+    var b = document.createElement("span"); b.className = "badge"; b.textContent = "LIVE"; wrap.appendChild(b);
+
+    var fail = function () { show("This stream isn't available right now. Try another channel."); };
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ lowLatencyMode: true });
+      hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) fail(); });
+      hls.on(Hls.Events.MANIFEST_PARSED, function () { show(""); video.play().catch(function () {}); });
+      hls.loadSource(ch.url);
+      hls.attachMedia(video);
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = ch.url;
+      video.onloadeddata = function () { show(""); };
+      video.onerror = fail;
+      video.play().catch(function () {});
+    } else {
+      show("This browser can't play live streams.");
+    }
+    markCurrent();
+    if (window.matchMedia("(max-width: 959px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function markCurrent() {
+    var items = $("list").children;
+    for (var i = 0; i < items.length; i++) {
+      var c = items[i]._ch;
+      if (c && c === current) items[i].setAttribute("aria-current", "true"); else items[i].removeAttribute("aria-current");
+    }
+  }
+
+  function card(ch) {
+    var b = document.createElement("button");
+    b.className = "ch"; b._ch = ch; b.type = "button";
+    var lead;
+    if (ch.logo) {
+      lead = document.createElement("img"); lead.src = ch.logo; lead.alt = ""; lead.loading = "lazy";
+      lead.onerror = function () { var p = document.createElement("div"); p.className = "ph"; p.textContent = ch.name.charAt(0); lead.replaceWith(p); };
+    } else { lead = document.createElement("div"); lead.className = "ph"; lead.textContent = ch.name.charAt(0); }
+    var n = document.createElement("div"); n.className = "n";
+    var bn = document.createElement("b"); bn.textContent = ch.name;
+    var sm = document.createElement("small"); sm.textContent = ch.group;
+    n.appendChild(bn); n.appendChild(sm);
+    b.appendChild(lead); b.appendChild(n);
+    b.onclick = function () { play(ch); };
+    if (ch === current) b.setAttribute("aria-current", "true");
+    return b;
+  }
+
+  function render(reset) {
+    var list = $("list");
+    if (reset) { list.innerHTML = ""; shown = 0; }
+    var end = Math.min(shown + PAGE, filtered.length);
+    for (var i = shown; i < end; i++) list.appendChild(card(filtered[i]));
+    shown = end;
+    $("more").hidden = shown >= filtered.length;
+    $("meta").textContent = filtered.length + " channel" + (filtered.length === 1 ? "" : "s");
+    if (!filtered.length) { list.innerHTML = '<div class="empty">No channels match. Clear the search or pick another category.</div>'; }
+  }
+
+  function applyFilters() {
+    var q = $("q").value.trim().toLowerCase(), cat = $("cat").value;
+    filtered = all.filter(function (c) {
+      return (!cat || c.group.split(";").indexOf(cat) > -1) && (!q || c.name.toLowerCase().indexOf(q) > -1);
+    });
+    var chips = $("chips").children;
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", String(chips[i].dataset.cat === cat));
+    render(true);
+  }
+
+  function setCat(c) { $("cat").value = c; applyFilters(); }
+
+  function buildControls() {
+    var counts = {};
+    all.forEach(function (c) { c.group.split(";").forEach(function (g) { counts[g] = (counts[g] || 0) + 1; }); });
+    var cats = Object.keys(counts).sort();
+    var sel = $("cat"); sel.innerHTML = '<option value="">All categories</option>';
+    cats.forEach(function (g) { var o = document.createElement("option"); o.value = g; o.textContent = g + " (" + counts[g] + ")"; sel.appendChild(o); });
+    $("country").parentNode.removeChild($("country"));
+
+    var chips = $("chips");
+    var pick = ["", "Cooking", "Food", "Lifestyle", "Entertainment", "News", "Kids", "Music", "Sports", "Movies"];
+    pick.forEach(function (g) {
+      if (g && !counts[g]) return;
+      var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.cat = g;
+      b.textContent = g || "All"; b.onclick = function () { setCat(g); };
+      chips.appendChild(b);
+    });
+  }
+
+  $("q").addEventListener("input", applyFilters);
+  $("cat").addEventListener("change", applyFilters);
+  $("more").onclick = function () { render(false); };
+
+  fetch(PLAYLIST).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.text();
+  }).then(function (txt) {
+    all = parse(txt);
+    buildControls();
+    var hasCooking = all.some(function (c) { return c.group.split(";").indexOf("Cooking") > -1; });
+    $("cat").value = hasCooking ? "Cooking" : "";
+    applyFilters();
+    show("");
+    $("ov").textContent = "Select a channel to start watching.";
+    ov.hidden = false;
+    var last = null;
+    try { last = localStorage.getItem("megacook:last"); } catch (e) {}
+    if (last) { var f = all.filter(function (c) { return c.url === last; })[0]; if (f) { current = f; markCurrent(); } }
+  }).catch(function () {
+    show("Couldn't load the playlist. Check your connection and reload the page.");
+    $("meta").textContent = "Playlist unavailable";
+  });
+})();
+</script>
+</body>
+</html>
