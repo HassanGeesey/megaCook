@@ -4,82 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mega Cook TV</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<link rel="preconnect" href="https://iptv-org.github.io" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
   :root {
-    --bg: #eef2f0;
-    --panel: #ffffff;
-    --ink: #17231f;
-    --muted: #5c6b66;
-    --line: #d3dcd8;
-    --accent: #e0a100;
-    --accent-ink: #231a00;
-    --live: #c8321f;
-    --screen: #0d1412;
-    --radius: 10px;
+    --bg: #eef2f0; --panel: #ffffff; --ink: #17231f; --muted: #5c6b66; --line: #d3dcd8;
+    --accent: #e0a100; --accent-ink: #231a00; --live: #c8321f; --screen: #0d1412; --radius: 10px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #121a17;
-      --panel: #1a2420;
-      --ink: #e8efec;
-      --muted: #94a59f;
-      --line: #2c3a35;
-      --accent: #f0b429;
-      --accent-ink: #231a00;
-      --live: #ff6b57;
-      --screen: #070b0a;
+      --bg: #121a17; --panel: #1a2420; --ink: #e8efec; --muted: #94a59f; --line: #2c3a35;
+      --accent: #f0b429; --accent-ink: #231a00; --live: #ff6b57; --screen: #070b0a;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-    line-height: 1.45;
-  }
+  body { background: var(--bg); color: var(--ink); font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; line-height: 1.45; }
   button, input, select { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-  header {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
-    padding: 14px clamp(12px, 3vw, 28px);
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-  h1 {
-    margin: 0; font-size: clamp(1.4rem, 4vw, 2rem);
-    font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -0.01em;
-  }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px clamp(12px, 3vw, 28px); background: var(--panel); border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: clamp(1.4rem, 4vw, 2rem); font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -0.01em; }
   h1 span { background: var(--accent); color: var(--accent-ink); padding: 0 .35em; border-radius: 6px; margin-left: .2em; }
   .controls { display: flex; flex: 1 1 320px; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .controls input[type="search"] { flex: 2 1 180px; min-width: 0; }
   .controls select { flex: 1 1 140px; min-width: 0; }
-  input[type="search"], select {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
-  }
+  input[type="search"], select { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
 
-  main {
-    display: grid; gap: 16px; padding: clamp(12px, 3vw, 28px);
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 1500px; margin: 0 auto;
-  }
+  main { display: grid; gap: 16px; padding: clamp(12px, 3vw, 28px); grid-template-columns: minmax(0, 1fr); max-width: 1500px; margin: 0 auto; }
   @media (min-width: 960px) {
     main { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); align-items: start; }
     .player-wrap { position: sticky; top: 16px; }
   }
-
   .player-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  @media (max-width: 959px) {
-    .player-wrap { position: sticky; top: 0; z-index: 5; }
-  }
+  @media (max-width: 959px) { .player-wrap { position: sticky; top: 0; z-index: 5; } }
   .screen { position: relative; aspect-ratio: 16 / 9; background: var(--screen); }
   video { width: 100%; height: 100%; display: block; background: var(--screen); }
-  .overlay {
-    position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
-    padding: 16px; color: #e8efec; font-size: .95rem; pointer-events: none;
-  }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; color: #e8efec; font-size: .95rem; pointer-events: none; }
   .overlay[hidden] { display: none; }
   .now { padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
   .now img { width: 44px; height: 44px; object-fit: contain; background: var(--bg); border-radius: 8px; padding: 4px; }
@@ -89,46 +50,42 @@
   .badge { background: var(--live); color: #fff; font-size: .75rem; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
 
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
-  .chip {
-    flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 99px;
-    padding: 6px 14px; cursor: pointer;
-  }
+  .chip { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 
-  .meta { color: var(--muted); font-size: .9rem; margin: 4px 0 10px; }
-  .list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .meta { color: var(--muted); font-size: .9rem; margin: 4px 0 10px; min-height: 1.4em; }
+  .list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; }
   @media (min-width: 960px) { .list { grid-template-columns: 1fr; max-height: calc(100vh - 150px); overflow-y: auto; padding-right: 4px; } }
-  .ch {
-    display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
-    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px;
-  }
+  .ch { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; content-visibility: auto; contain-intrinsic-size: 58px; }
   .ch:hover { border-color: var(--accent); }
   .ch[aria-current="true"] { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
-  .ch img { width: 40px; height: 40px; object-fit: contain; flex: none; background: var(--bg); border-radius: 6px; padding: 3px; }
-  .ch .ph { width: 40px; height: 40px; flex: none; border-radius: 6px; background: var(--bg); display: grid; place-items: center; font-weight: 700; color: var(--muted); }
+  .ch img, .ch .ph { width: 40px; height: 40px; flex: none; border-radius: 6px; background: var(--bg); }
+  .ch img { object-fit: contain; padding: 3px; }
+  .ch .ph { display: grid; place-items: center; font-weight: 700; color: var(--muted); }
   .ch .n { min-width: 0; }
   .ch .n b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ch .n small { color: var(--muted); }
-  .more { margin: 12px auto 0; display: block; background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 10px 20px; cursor: pointer; }
-  .empty { padding: 24px; text-align: center; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
-  @media (prefers-reduced-motion: no-preference) { .ch { transition: border-color .15s; } }
+  .sentinel { grid-column: 1 / -1; height: 1px; }
+  .skel { height: 58px; border-radius: var(--radius); background: linear-gradient(90deg, var(--panel), var(--line), var(--panel)); background-size: 200% 100%; border: 1px solid var(--line); }
+  @media (prefers-reduced-motion: no-preference) { .skel { animation: sh 1.2s linear infinite; } @keyframes sh { to { background-position: -200% 0; } } .ch { transition: border-color .15s; } }
+  .empty { grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
+  .empty button { margin-top: 10px; background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
 </style>
 </head>
 <body>
 <header>
   <h1>Mega<span>Cook</span> TV</h1>
   <div class="controls">
-    <input id="q" type="search" placeholder="Search channels" aria-label="Search channels">
+    <input id="q" type="search" placeholder="Search this category" aria-label="Search channels">
     <select id="cat" aria-label="Category"></select>
-    <select id="country" aria-label="Language filter"><option value="">All languages</option></select>
   </div>
 </header>
 
 <main>
   <section class="player-wrap" aria-label="Player">
     <div class="screen">
-      <video id="v" controls playsinline></video>
-      <div class="overlay" id="ov">Loading playlist…</div>
+      <video id="v" controls playsinline preload="none"></video>
+      <div class="overlay" id="ov">Select a channel to start watching.</div>
     </div>
     <div class="now" id="now">
       <div class="t"><strong>Pick a channel</strong><small>Streams start when you select one.</small></div>
@@ -139,87 +96,100 @@
     <div class="chips" id="chips"></div>
     <div class="meta" id="meta"></div>
     <div class="list" id="list"></div>
-    <button class="more" id="more" hidden>Show more channels</button>
   </section>
 </main>
 
 <script>
 (function () {
-  var PLAYLIST = "https://iptv-org.github.io/iptv/index.m3u";
-  var PAGE = 60;
-  var all = [], filtered = [], shown = 0, current = null, hls = null;
+  var BASE = "https://iptv-org.github.io/iptv/";
+  var HLS_SRC = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+  var PAGE = 40;
+  var CATS = [["cooking","Cooking"],["lifestyle","Lifestyle"],["entertainment","Entertainment"],["family","Family"],["kids","Kids"],["news","News"],["music","Music"],["sports","Sports"],["movies","Movies"],["series","Series"],["comedy","Comedy"],["documentary","Documentary"],["education","Education"],["travel","Travel"],["outdoor","Outdoor"],["culture","Culture"],["religious","Religious"],["science","Science"],["business","Business"],["classic","Classic"],["animation","Animation"],["auto","Auto"],["general","General"],["relax","Relax"],["shop","Shop"],["weather","Weather"],["public","Public"],["legislative","Legislative"],["interactive","Interactive"]];
+  var cache = {};            // id -> parsed channels (memory)
+  var items = [], filtered = [], shown = 0, current = null, hls = null, token = 0, hlsPromise = null;
+  var catId = "cooking";
   var $ = function (id) { return document.getElementById(id); };
-  var video = $("v"), ov = $("ov");
+  var video = $("v"), ov = $("ov"), list = $("list");
 
+  /* ---------- parsing ---------- */
   function parse(text) {
     var out = [], lines = text.split(/\r?\n/), info = null;
     for (var i = 0; i < lines.length; i++) {
-      var l = lines[i].trim();
-      if (l.indexOf("#EXTINF") === 0) {
-        var attr = function (k) { var m = l.match(new RegExp(k + '="([^"]*)"')); return m ? m[1] : ""; };
-        var name = l.substring(l.lastIndexOf(",") + 1).trim();
-        info = { name: name || attr("tvg-name") || "Unnamed", logo: attr("tvg-logo"), group: attr("group-title") || "Other", lang: "" };
-      } else if (info && l && l.charAt(0) !== "#") {
-        info.url = l; out.push(info); info = null;
+      var l = lines[i];
+      if (l.charCodeAt(0) === 35 && l.indexOf("#EXTINF") === 0) {
+        var m = l.match(/tvg-logo="([^"]*)"/), g = l.match(/group-title="([^"]*)"/);
+        info = { name: l.substring(l.lastIndexOf(",") + 1).trim() || "Unnamed", logo: m ? m[1] : "", group: g ? g[1] : "Other" };
+      } else if (info && l.trim() && l.charAt(0) !== "#") {
+        info.url = l.trim(); out.push(info); info = null;
       }
     }
     return out;
   }
 
-  function show(msg) { ov.textContent = msg; ov.hidden = !msg; }
+  /* ---------- loading (per category, lazy) ---------- */
+  function urlFor(id) { return id ? BASE + "categories/" + id + ".m3u" : BASE + "index.m3u"; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v.length < 600000) localStorage.setItem(k, v); } catch (e) {} }
 
-  function play(ch) {
-    current = ch;
-    try { localStorage.setItem("megacook:last", ch.url); } catch (e) {}
-    if (hls) { hls.destroy(); hls = null; }
-    show("Connecting…");
-    $("now").innerHTML = "";
-    var wrap = $("now");
-    if (ch.logo) { var im = document.createElement("img"); im.src = ch.logo; im.alt = ""; im.onerror = function () { im.remove(); }; wrap.appendChild(im); }
-    var t = document.createElement("div"); t.className = "t";
-    var s = document.createElement("strong"); s.textContent = ch.name;
-    var sm = document.createElement("small"); sm.textContent = ch.group;
-    t.appendChild(s); t.appendChild(sm); wrap.appendChild(t);
-    var b = document.createElement("span"); b.className = "badge"; b.textContent = "LIVE"; wrap.appendChild(b);
+  function skeleton() {
+    list.innerHTML = "";
+    for (var i = 0; i < 8; i++) { var d = document.createElement("div"); d.className = "skel"; list.appendChild(d); }
+  }
 
-    var fail = function () { show("This stream isn't available right now. Try another channel."); };
-    if (window.Hls && Hls.isSupported()) {
-      hls = new Hls({ lowLatencyMode: true });
-      hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) fail(); });
-      hls.on(Hls.Events.MANIFEST_PARSED, function () { show(""); video.play().catch(function () {}); });
-      hls.loadSource(ch.url);
-      hls.attachMedia(video);
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = ch.url;
-      video.onloadeddata = function () { show(""); };
-      video.onerror = fail;
-      video.play().catch(function () {});
+  function setItems(arr) { items = arr; applyFilters(); }
+
+  function loadCat(id) {
+    catId = id;
+    var my = ++token;
+    syncControls();
+    if (cache[id]) { setItems(cache[id]); return; }
+
+    var key = "megacook:v2:" + (id || "all");
+    var cached = lsGet(key);
+    if (cached) {                       // show saved copy instantly, refresh in background
+      cache[id] = parse(cached);
+      setItems(cache[id]);
     } else {
-      show("This browser can't play live streams.");
+      skeleton();
+      $("meta").textContent = id ? "Loading channels…" : "Loading all channels (large file)…";
     }
-    markCurrent();
-    if (window.matchMedia("(max-width: 959px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+
+    fetch(urlFor(id)).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (txt) {
+      lsSet(key, txt);
+      if (!cached) {
+        cache[id] = parse(txt);
+        if (my === token) setItems(cache[id]);
+      }
+    }).catch(function () {
+      if (!cached && my === token) {
+        list.innerHTML = '<div class="empty">Couldn\'t load channels. Check your connection and try again.<br><button type="button" id="retry">Retry</button></div>';
+        $("meta").textContent = "Playlist unavailable";
+        $("retry").onclick = function () { loadCat(id); };
+      }
+    });
   }
 
-  function markCurrent() {
-    var items = $("list").children;
-    for (var i = 0; i < items.length; i++) {
-      var c = items[i]._ch;
-      if (c && c === current) items[i].setAttribute("aria-current", "true"); else items[i].removeAttribute("aria-current");
-    }
-  }
+  /* ---------- rendering with infinite scroll ---------- */
+  var sentinel = document.createElement("div"); sentinel.className = "sentinel";
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) renderMore();
+  }, { rootMargin: "400px" }) : null;
 
   function card(ch) {
     var b = document.createElement("button");
     b.className = "ch"; b._ch = ch; b.type = "button";
     var lead;
     if (ch.logo) {
-      lead = document.createElement("img"); lead.src = ch.logo; lead.alt = ""; lead.loading = "lazy";
+      lead = document.createElement("img"); lead.src = ch.logo; lead.alt = ""; lead.width = 40; lead.height = 40;
+      lead.loading = "lazy"; lead.decoding = "async"; lead.referrerPolicy = "no-referrer";
       lead.onerror = function () { var p = document.createElement("div"); p.className = "ph"; p.textContent = ch.name.charAt(0); lead.replaceWith(p); };
     } else { lead = document.createElement("div"); lead.className = "ph"; lead.textContent = ch.name.charAt(0); }
     var n = document.createElement("div"); n.className = "n";
     var bn = document.createElement("b"); bn.textContent = ch.name;
-    var sm = document.createElement("small"); sm.textContent = ch.group;
+    var sm = document.createElement("small"); sm.textContent = ch.group.split(";")[0];
     n.appendChild(bn); n.appendChild(sm);
     b.appendChild(lead); b.appendChild(n);
     b.onclick = function () { play(ch); };
@@ -227,70 +197,119 @@
     return b;
   }
 
-  function render(reset) {
-    var list = $("list");
-    if (reset) { list.innerHTML = ""; shown = 0; }
-    var end = Math.min(shown + PAGE, filtered.length);
-    for (var i = shown; i < end; i++) list.appendChild(card(filtered[i]));
+  function renderMore() {
+    if (shown >= filtered.length) return;
+    var end = Math.min(shown + PAGE, filtered.length), frag = document.createDocumentFragment();
+    for (var i = shown; i < end; i++) frag.appendChild(card(filtered[i]));
     shown = end;
-    $("more").hidden = shown >= filtered.length;
-    $("meta").textContent = filtered.length + " channel" + (filtered.length === 1 ? "" : "s");
-    if (!filtered.length) { list.innerHTML = '<div class="empty">No channels match. Clear the search or pick another category.</div>'; }
+    if (sentinel.parentNode) sentinel.remove();
+    list.appendChild(frag);
+    if (shown < filtered.length) {
+      list.appendChild(sentinel);
+      if (!io) renderMore(); else { io.unobserve(sentinel); io.observe(sentinel); }
+    }
   }
 
   function applyFilters() {
-    var q = $("q").value.trim().toLowerCase(), cat = $("cat").value;
-    filtered = all.filter(function (c) {
-      return (!cat || c.group.split(";").indexOf(cat) > -1) && (!q || c.name.toLowerCase().indexOf(q) > -1);
-    });
+    var q = $("q").value.trim().toLowerCase();
+    filtered = q ? items.filter(function (c) { return c.name.toLowerCase().indexOf(q) > -1; }) : items;
+    list.innerHTML = ""; shown = 0;
+    $("meta").textContent = filtered.length + " channel" + (filtered.length === 1 ? "" : "s");
+    if (!filtered.length) {
+      var e = document.createElement("div"); e.className = "empty";
+      e.textContent = q ? "No channels match your search here." : "No channels in this category.";
+      if (catId) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = "Search all channels";
+        b.onclick = function () { loadCat(""); };
+        e.appendChild(document.createElement("br")); e.appendChild(b);
+      }
+      list.appendChild(e);
+      return;
+    }
+    renderMore();
+  }
+
+  function syncControls() {
+    $("cat").value = catId;
     var chips = $("chips").children;
-    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", String(chips[i].dataset.cat === cat));
-    render(true);
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", String(chips[i].dataset.cat === catId));
+    $("q").placeholder = catId ? "Search this category" : "Search all channels";
   }
 
-  function setCat(c) { $("cat").value = c; applyFilters(); }
+  /* ---------- player (hls.js loaded only when needed) ---------- */
+  function show(msg) { ov.textContent = msg; ov.hidden = !msg; }
 
-  function buildControls() {
-    var counts = {};
-    all.forEach(function (c) { c.group.split(";").forEach(function (g) { counts[g] = (counts[g] || 0) + 1; }); });
-    var cats = Object.keys(counts).sort();
-    var sel = $("cat"); sel.innerHTML = '<option value="">All categories</option>';
-    cats.forEach(function (g) { var o = document.createElement("option"); o.value = g; o.textContent = g + " (" + counts[g] + ")"; sel.appendChild(o); });
-    $("country").parentNode.removeChild($("country"));
-
-    var chips = $("chips");
-    var pick = ["", "Cooking", "Food", "Lifestyle", "Entertainment", "News", "Kids", "Music", "Sports", "Movies"];
-    pick.forEach(function (g) {
-      if (g && !counts[g]) return;
-      var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.cat = g;
-      b.textContent = g || "All"; b.onclick = function () { setCat(g); };
-      chips.appendChild(b);
+  function loadHls() {
+    if (window.Hls) return Promise.resolve();
+    if (hlsPromise) return hlsPromise;
+    hlsPromise = new Promise(function (res, rej) {
+      var s = document.createElement("script"); s.src = HLS_SRC; s.async = true;
+      s.onload = res; s.onerror = function () { hlsPromise = null; rej(); };
+      document.head.appendChild(s);
     });
+    return hlsPromise;
   }
 
-  $("q").addEventListener("input", applyFilters);
-  $("cat").addEventListener("change", applyFilters);
-  $("more").onclick = function () { render(false); };
+  function markCurrent() {
+    var els = list.querySelectorAll(".ch");
+    for (var i = 0; i < els.length; i++) {
+      if (els[i]._ch === current) els[i].setAttribute("aria-current", "true"); else els[i].removeAttribute("aria-current");
+    }
+  }
 
-  fetch(PLAYLIST).then(function (r) {
-    if (!r.ok) throw new Error(r.status);
-    return r.text();
-  }).then(function (txt) {
-    all = parse(txt);
-    buildControls();
-    var hasCooking = all.some(function (c) { return c.group.split(";").indexOf("Cooking") > -1; });
-    $("cat").value = hasCooking ? "Cooking" : "";
-    applyFilters();
-    show("");
-    $("ov").textContent = "Select a channel to start watching.";
-    ov.hidden = false;
-    var last = null;
-    try { last = localStorage.getItem("megacook:last"); } catch (e) {}
-    if (last) { var f = all.filter(function (c) { return c.url === last; })[0]; if (f) { current = f; markCurrent(); } }
-  }).catch(function () {
-    show("Couldn't load the playlist. Check your connection and reload the page.");
-    $("meta").textContent = "Playlist unavailable";
+  function play(ch) {
+    current = ch;
+    try { localStorage.setItem("megacook:last", ch.url); } catch (e) {}
+    if (hls) { hls.destroy(); hls = null; }
+    show("Connecting…");
+    var wrap = $("now"); wrap.innerHTML = "";
+    if (ch.logo) { var im = document.createElement("img"); im.src = ch.logo; im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = function () { im.remove(); }; wrap.appendChild(im); }
+    var t = document.createElement("div"); t.className = "t";
+    var s = document.createElement("strong"); s.textContent = ch.name;
+    var sm = document.createElement("small"); sm.textContent = ch.group.split(";")[0];
+    t.appendChild(s); t.appendChild(sm); wrap.appendChild(t);
+    var b = document.createElement("span"); b.className = "badge"; b.textContent = "LIVE"; wrap.appendChild(b);
+    markCurrent();
+
+    var fail = function () { show("This stream isn't available right now. Try another channel."); };
+    var native = video.canPlayType("application/vnd.apple.mpegurl");
+    if (native && !/Chrome|Android/.test(navigator.userAgent)) {
+      video.src = ch.url; video.onloadeddata = function () { show(""); }; video.onerror = fail;
+      video.play().catch(function () {});
+    } else {
+      loadHls().then(function () {
+        if (current !== ch) return;
+        if (!Hls.isSupported()) { show("This browser can't play live streams."); return; }
+        hls = new Hls({ lowLatencyMode: true });
+        hls.on(Hls.Events.ERROR, function (e, d) { if (d.fatal) fail(); });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () { show(""); video.play().catch(function () {}); });
+        hls.loadSource(ch.url);
+        hls.attachMedia(video);
+      }).catch(function () { show("Couldn't load the video player. Check your connection."); });
+    }
+    if (window.matchMedia("(max-width: 959px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- controls ---------- */
+  var sel = $("cat");
+  sel.innerHTML = '<option value="">All channels (large)</option>';
+  CATS.forEach(function (c) { var o = document.createElement("option"); o.value = c[0]; o.textContent = c[1]; sel.appendChild(o); });
+  [["", "All"], ["cooking", "Cooking"], ["lifestyle", "Lifestyle"], ["entertainment", "Entertainment"], ["family", "Family"], ["kids", "Kids"], ["news", "News"], ["music", "Music"], ["sports", "Sports"], ["movies", "Movies"]].forEach(function (c) {
+    var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.cat = c[0]; b.textContent = c[1];
+    b.onclick = function () { $("q").value = ""; loadCat(c[0]); };
+    $("chips").appendChild(b);
   });
+  sel.addEventListener("change", function () { $("q").value = ""; loadCat(sel.value); });
+  var timer;
+  $("q").addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(applyFilters, 150); });
+
+  // restore last channel highlight without blocking
+  try {
+    var last = localStorage.getItem("megacook:last");
+    if (last) window.__last = last;
+  } catch (e) {}
+
+  loadCat("cooking");
 })();
 </script>
 </body>
